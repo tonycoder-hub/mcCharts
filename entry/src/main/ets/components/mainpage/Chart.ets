@@ -2,6 +2,7 @@ import { InterfaceObj } from '../../utils/chartInterface'
 import { Tooltip, globalBuilder } from './Tooltip'
 import { Options } from './Options'
 import { Chart as CommonChart } from '../../utils/charts'
+import { createOffscreen2dContext } from '../../utils/offscreenContext'
 
 @Component
 export struct Chart {
@@ -23,8 +24,12 @@ export struct Chart {
   onCountUpdated(options: Options): void {
     this.isTooltipShow = false
     if (!this.offContext) {
-      const offCanvas: OffscreenCanvas = new OffscreenCanvas(this.context.width, this.context.height)
-      this.offContext = offCanvas.getContext("2d", this.settings)
+      this.offContext = createOffscreen2dContext(
+        this.context.width,
+        this.context.height,
+        this.settings,
+        OffscreenCanvasRenderingContext2D
+      )
     }
     this.drawMcChart && this.drawMcChart.init(this.context, this.options, this.offContext, this.renderType)
   }
@@ -64,7 +69,12 @@ export struct Chart {
         .height('100%')
         .onReady(() => {
           const offCanvas: OffscreenCanvas = new OffscreenCanvas(this.context.width, this.context.height)
-          this.offContext = offCanvas.getContext("2d", this.settings)
+          this.offContext = createOffscreen2dContext(
+            this.context.width,
+            this.context.height,
+            this.settings,
+            OffscreenCanvasRenderingContext2D
+          )
           this.drawMcChart && this.drawMcChart.init(this.context, this.options, this.offContext, this.renderType, offCanvas)
         })
         .onClick((event) => {
